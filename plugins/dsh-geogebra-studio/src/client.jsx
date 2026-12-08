@@ -4,6 +4,7 @@
  * Adds the **GeoGebra Studio** entry to the top of the left sidebar, beside
  * Plugins / Automation / Tasks. Selecting it opens a right-Sidebar tab whose
  * body is a live GeoGebra canvas; the conversation stays in the main column.
+ * The same tab is also available from the right sidebar's native add guide.
  * The canvas starts blank and reloads from the Host's per-Session render
  * version whenever the agent builds a new construction.
  *
@@ -149,6 +150,12 @@ export function apply(ctx) {
       id: TAB_ID,
       kind: TAB_KIND,
       title: () => t('tab'),
+      guide: [{
+        id: 'open',
+        order: 50,
+        title: () => t('panel'),
+        icon: GeoGebraPanelIcon,
+      }],
     }),
     'geogebra-studio: right tab type',
   )

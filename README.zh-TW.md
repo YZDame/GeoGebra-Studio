@@ -75,7 +75,7 @@ npx @lydt/geogebra-studio@latest install
 dsh-geogebra-studio
 ```
 
-安裝後，從左側欄開啟 **GeoGebra Studio**，即可在對話旁使用互動畫布。命令列安裝請見[外掛說明](plugins/dsh-geogebra-studio/)。
+安裝後，從左側欄開啟 **GeoGebra Studio**，或在右側欄選擇 **+ → GeoGebra Studio**，即可在對話旁使用互動畫布。命令列安裝請見[外掛說明](plugins/dsh-geogebra-studio/)。
 
 <img src="docs/images/dsh-right-canvas.png" alt="DeepSeek Harness 右側畫布中的橢圓、焦點、準線與可調焦點弦" width="100%">
 

@@ -75,7 +75,7 @@ No aplicativo de desktop, abra **Plugins → Add Plugin**, cole o nome do pacote
 dsh-geogebra-studio
 ```
 
-Abra o **GeoGebra Studio** na barra lateral esquerda para usar a tela interativa ao lado do seu chat. Veja o [guia do plugin](plugins/dsh-geogebra-studio/) para instalação via linha de comando.
+Abra o **GeoGebra Studio** na barra lateral esquerda ou escolha **+ → GeoGebra Studio** na barra lateral direita para usar a tela interativa ao lado do seu chat. Veja o [guia do plugin](plugins/dsh-geogebra-studio/) para instalação via linha de comando.
 
 <img src="docs/images/dsh-right-canvas.png" alt="Elipse com seus focos, diretrizes e corda focal ajustável na tela do DeepSeek Harness" width="100%">
 

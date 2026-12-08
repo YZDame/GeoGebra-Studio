@@ -145,7 +145,13 @@ function apply(ctx) {
     () => ctx.sidebarRightTabs.register({
       id: TAB_ID,
       kind: TAB_KIND,
-      title: () => t("tab")
+      title: () => t("tab"),
+      guide: [{
+        id: "open",
+        order: 50,
+        title: () => t("panel"),
+        icon: GeoGebraPanelIcon
+      }]
     }),
     "geogebra-studio: right tab type"
   );

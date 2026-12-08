@@ -75,7 +75,7 @@ In the desktop app, open **Plugins → Add Plugin**, paste the package name belo
 dsh-geogebra-studio
 ```
 
-Open **GeoGebra Studio** from the left sidebar to use the interactive canvas beside your chat. See the [plugin guide](plugins/dsh-geogebra-studio/) for command-line installation.
+Open **GeoGebra Studio** from the left sidebar or choose **+ → GeoGebra Studio** in the right sidebar to use the interactive canvas beside your chat. See the [plugin guide](plugins/dsh-geogebra-studio/) for command-line installation.
 
 <img src="docs/images/dsh-right-canvas.png" alt="Ellipse with its foci, directrices and an adjustable focal chord in the DeepSeek Harness canvas" width="100%">
 

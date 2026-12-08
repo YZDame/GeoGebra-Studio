@@ -75,7 +75,7 @@ npx @lydt/geogebra-studio@latest install
 dsh-geogebra-studio
 ```
 
-왼쪽 사이드바에서 **GeoGebra Studio**를 열면 대화창 옆에서 대화형 캔버스를 바로 사용할 수 있습니다. 명령줄 설치는 [플러그인 안내](plugins/dsh-geogebra-studio/)를 참고하세요.
+왼쪽 사이드바에서 **GeoGebra Studio**를 열거나 오른쪽 사이드바에서 **+ → GeoGebra Studio**를 선택하면 대화창 옆에서 대화형 캔버스를 바로 사용할 수 있습니다. 명령줄 설치는 [플러그인 안내](plugins/dsh-geogebra-studio/)를 참고하세요.
 
 <img src="docs/images/dsh-right-canvas.png" alt="DeepSeek Harness 캔버스에 표시된 타원, 초점, 준선 및 조절 가능한 초점 현" width="100%">
 

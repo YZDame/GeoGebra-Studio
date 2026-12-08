@@ -75,7 +75,7 @@ Dans l'application de bureau, ouvrez **Plugins → Add Plugin**, collez le nom d
 dsh-geogebra-studio
 ```
 
-Ouvrez **GeoGebra Studio** depuis la barre latérale gauche pour afficher le canevas interactif à côté de votre discussion. Voir le [guide du plugin](plugins/dsh-geogebra-studio/) pour l'installation en ligne de commande.
+Ouvrez **GeoGebra Studio** depuis la barre latérale gauche ou choisissez **+ → GeoGebra Studio** dans la barre latérale droite pour afficher le canevas interactif à côté de votre discussion. Voir le [guide du plugin](plugins/dsh-geogebra-studio/) pour l'installation en ligne de commande.
 
 <img src="docs/images/dsh-right-canvas.png" alt="Ellipse avec ses foyers, directrices et une corde focale réglable dans le canevas DeepSeek Harness" width="100%">
 
