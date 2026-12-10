@@ -75,7 +75,7 @@ npx @lydt/geogebra-studio@latest install
 dsh-geogebra-studio
 ```
 
-左側のサイドバーから **GeoGebra Studio** を開くと、会話の横にインタラクティブなキャンバスが表示されます。コマンドラインでのインストールは[プラグインガイド](plugins/dsh-geogebra-studio/)をご覧ください。
+左側のサイドバーから **GeoGebra Studio** を開くか、右側のサイドバーで **+ → GeoGebra Studio** を選ぶと、会話の横にインタラクティブなキャンバスが表示されます。コマンドラインでのインストールは[プラグインガイド](plugins/dsh-geogebra-studio/)をご覧ください。
 
 <img src="docs/images/dsh-right-canvas.png" alt="DeepSeek Harness のキャンバスに表示した楕円・焦点・準線・調整可能な焦点弦" width="100%">
 

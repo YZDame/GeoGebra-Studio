@@ -75,7 +75,7 @@ npx @lydt/geogebra-studio@latest install
 dsh-geogebra-studio
 ```
 
-Öffne **GeoGebra Studio** in der linken Seitenleiste, um das interaktive Canvas direkt neben dem Chat zu nutzen. Die Installation per Kommandozeile beschreibt die [Plugin-Anleitung](plugins/dsh-geogebra-studio/).
+Öffne **GeoGebra Studio** in der linken Seitenleiste oder wähle **+ → GeoGebra Studio** in der rechten Seitenleiste, um das interaktive Canvas direkt neben dem Chat zu nutzen. Die Installation per Kommandozeile beschreibt die [Plugin-Anleitung](plugins/dsh-geogebra-studio/).
 
 <img src="docs/images/dsh-right-canvas.png" alt="Ellipse mit Brennpunkten, Leitlinien und verstellbarer Brennpunktsehne im DeepSeek-Harness-Canvas" width="100%">
 

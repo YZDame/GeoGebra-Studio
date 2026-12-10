@@ -75,7 +75,7 @@ En la aplicación de escritorio, abre **Plugins → Add Plugin**, pega el nombre
 dsh-geogebra-studio
 ```
 
-Abre **GeoGebra Studio** desde la barra lateral izquierda para usar el lienzo interactivo junto a tu chat. Consulta la [guía del plugin](plugins/dsh-geogebra-studio/) para instalarlo desde la línea de comandos.
+Abre **GeoGebra Studio** desde la barra lateral izquierda o elige **+ → GeoGebra Studio** en la barra lateral derecha para usar el lienzo interactivo junto a tu chat. Consulta la [guía del plugin](plugins/dsh-geogebra-studio/) para instalarlo desde la línea de comandos.
 
 <img src="docs/images/dsh-right-canvas.png" alt="Elipse con sus focos, directrices y una cuerda focal ajustable en el lienzo de DeepSeek Harness" width="100%">
 

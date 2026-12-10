@@ -433,6 +433,14 @@ check('registers one tab type', tabTypes.length === 1, String(tabTypes.length))
 check('tab kind', tabTypes[0]?.kind === 'geogebra-studio', tabTypes[0]?.kind)
 check('tab id', tabTypes[0]?.id === 'dsh-geogebra-studio', tabTypes[0]?.id)
 check('tab title', tabTypes[0]?.title() === 'GeoGebra')
+const guide = tabTypes[0]?.guide
+check('registers exactly one native right-sidebar guide entry', guide?.length === 1)
+const guideEntry = guide?.[0]
+check('guide entry id and order', guideEntry?.id === 'open' && guideEntry?.order === 50)
+check('guide entry label', guideEntry?.title() === 'GeoGebra Studio')
+const guideIcon = guideEntry?.icon?.({ size: 18 })
+check('guide entry uses the official icon', guideIcon?.type === PrimitiveIcon && guideIcon?.props.size === 18)
+check('ordinary page uses host per-pane deduplication', tabTypes[0]?.multiple !== true)
 const tabTitle = registrations.find((registration) => registration.options?.name === 'sidebar.right.pane.tab.title')
 check('the GeoGebra tab title marks its docked strip', tabTitle?.options.key === tabTypes[0]?.id
   && tabTitle.component(tabTitle.options.inject()).props['data-geogebra-tab-title'] === true)

@@ -1,6 +1,6 @@
 # GeoGebra Studio for DeepSeek Harness
 
-A DeepSeek Harness plugin that adds a **GeoGebra Studio** entry to the left sidebar and a live, editable GeoGebra canvas to the **right sidebar**, while the conversation stays open. Building a figure from chat renders it into that canvas; the same package also exports source and ships the `geogebra-studio` skill. It uses the same generator, viewer and export code as the portable [GeoGebra Studio Skill](../../skills/geogebra-studio/SKILL.md).
+A DeepSeek Harness plugin that adds a **GeoGebra Studio** shortcut to the left sidebar and a native entry in the right sidebar's add-tab guide, both opening a live, editable GeoGebra canvas in the **right sidebar**, while the conversation stays open. Building a figure from chat renders it into that canvas; the same package also exports source and ships the `geogebra-studio` skill. It uses the same generator, viewer and export code as the portable [GeoGebra Studio Skill](../../skills/geogebra-studio/SKILL.md).
 
 GeoGebra Studio is an independent project and is not affiliated with GeoGebra. License: GPL-2.0-or-later.
 
@@ -9,6 +9,7 @@ GeoGebra Studio is an independent project and is not affiliated with GeoGebra. L
 | Capability | Details |
 | --- | --- |
 | Left-rail entry | **GeoGebra Studio** sits beside Plugins, Automation and Tasks. It uses DSH's official split-view icon, not a custom mark. |
+| Right-side add-tab entry | Use **+ → GeoGebra Studio** in the right sidebar to open the same tab type through DSH's native guide. Ordinary tabs are reused within the target pane. |
 | Right-side canvas | Selecting the entry opens a blank GeoGebra canvas in the right sidebar. The conversation stays in the main column, so you can keep typing. |
 | `geogebra_build` | Validates a JSON construction spec, writes a new editable HTML file in the workspace, and pushes the same construction into the right canvas. Never overwrites. |
 | `geogebra_status` | Reads what the right canvas actually rendered for this session — status, failed command, undefined visible objects and the equal-axis check — with an optional wait. No second browser, no headless Chrome. |
@@ -27,7 +28,7 @@ In DeepSeek Harness, open **Plugins → Add Plugin**, paste the package name bel
 dsh-geogebra-studio
 ```
 
-Open **GeoGebra Studio** from the left sidebar to use the canvas beside your chat. Start a new session to use the plugin tools and the bundled skill.
+Open **GeoGebra Studio** from the left sidebar or select **+ → GeoGebra Studio** in the right sidebar to use the canvas beside your chat. Start a new session to use the plugin tools and the bundled skill.
 
 ## Install from the command line
 
@@ -52,7 +53,7 @@ Do not install the repository root, `@lydt/geogebra-studio`, or `skills/geogebra
 
 ## Use
 
-1. Click **GeoGebra Studio** in the left sidebar. A blank GeoGebra canvas opens in the right sidebar; the chat remains available.
+1. Click **GeoGebra Studio** in the left sidebar, or choose **+ → GeoGebra Studio** in the right sidebar. A blank GeoGebra canvas opens in the right sidebar; the chat remains available.
 2. Ask for a figure in the conversation, for example:
 
    > Draw a circle through three points and label them.
@@ -101,4 +102,4 @@ npm run verify                             # includes the plugin contract, tools
 
 `runtime/` and `lib/client.js` are committed so the GitHub directory installs without a build step. Rebuild and commit them with any source change.
 
-The verifier executes every tool against a temporary workspace, calls the state and viewer routes with real request/response objects, checks the right-tab registration and the official icon import, and makes a real loopback preview request. A live profile still needs a restart to load a replaced Host module; the rendered left-rail entry and right canvas remain manual visual checks.
+The verifier executes every tool against a temporary workspace, calls the state and viewer routes with real request/response objects, checks the right-tab registration, native guide entry and the official icon import, and makes a real loopback preview request. A live profile still needs a restart to load a replaced Host module; the rendered left-rail entry, right-side add-tab guide and right canvas remain manual visual checks.

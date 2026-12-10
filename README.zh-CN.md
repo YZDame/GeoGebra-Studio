@@ -75,7 +75,7 @@ npx @lydt/geogebra-studio@latest install
 dsh-geogebra-studio
 ```
 
-安装后，从左侧栏打开 **GeoGebra Studio**，就能在对话旁使用交互画布。命令行安装见[插件说明](plugins/dsh-geogebra-studio/)。
+安装后，从左侧栏打开 **GeoGebra Studio**，或在右侧栏选择 **+ → GeoGebra Studio**，就能在对话旁使用交互画布。命令行安装见[插件说明](plugins/dsh-geogebra-studio/)。
 
 <img src="docs/images/dsh-right-canvas.png" alt="DeepSeek Harness 右侧画布中的椭圆、焦点、准线和可调焦点弦" width="100%">
 
