@@ -261,10 +261,16 @@ check('report accepts a canvas POST', readyPost.status === 204, String(readyPost
 const readyStatus = await statusTool.execute({}, exec)
 check('status reads the canvas report', readyStatus.canvas === 'ready' && readyStatus.objectCount === 4 && readyStatus.equalAxes === true, JSON.stringify(readyStatus))
 await postReport('session-1', {
-  version: 1, status: 'error', completedCommands: 2, failedCommand: 'A=1/0', error: 'Command 3 failed: A=1/0',
+  version: 1, status: 'error', completedCommands: 2,
+  failedCommand: { index: 3, command: 'A=1/0' }, error: 'Command 3 failed: A=1/0',
 })
 const errorStatus = await statusTool.execute({}, exec)
-check('status surfaces a failed command', errorStatus.canvas === 'error' && errorStatus.failedCommand === 'A=1/0', JSON.stringify(errorStatus))
+check('status surfaces the viewer failed-command object', errorStatus.canvas === 'error' && errorStatus.failedCommand === 'A=1/0', JSON.stringify(errorStatus))
+await postReport('session-1', {
+  version: 1, status: 'error', completedCommands: 2, failedCommand: 'B=1/0', error: 'Command 3 failed: B=1/0',
+})
+const stringErrorStatus = await statusTool.execute({}, exec)
+check('status keeps string failed-command reports compatible', stringErrorStatus.failedCommand === 'B=1/0', JSON.stringify(stringErrorStatus))
 await postReport('session-1', { version: 0, status: 'ready', checks: { objectCount: 1, undefinedVisibleObjects: [], equalAxes: true } })
 const staleStatus = await statusTool.execute({}, exec)
 check('status detects a stale canvas', staleStatus.canvas === 'stale', JSON.stringify(staleStatus))
