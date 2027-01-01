@@ -85,6 +85,14 @@ export function exportSource(scene: SemanticScene, format: SourceFormat, strict 
     if (visiting.has(o.name)) { fail(o,'cyclic dependency'); return false; }
     visiting.add(o.name);
     const key = id(o.name), c = o.command, args = c?.inputs ?? [];
+    // Polygon side outputs have their own segment elements but share Polygon's command.
+    if (o.type === 'segment' && c?.name === 'Polygon' && args.length >= 3) {
+      const side = c.outputs.indexOf(o.name) - 1, a = args[side], b = args[(side+1)%args.length];
+      if (side >= 0 && a !== undefined && b !== undefined) {
+        const replacement: SceneObject = {...o, command:{name:'Segment',inputs:[a,b],outputs:[o.name]}};
+        visiting.delete(o.name); return emit(replacement);
+      }
+    }
     if (o.type === 'point') {
       let expr: string | undefined;
       if (c?.name === 'Midpoint' && args.length === 2 && args.every(point)) {
@@ -148,14 +156,6 @@ export function exportSource(scene: SemanticScene, format: SourceFormat, strict 
       if (o.labelVisible) warnings.push(`${o.name}: non-point label retained in XML but not drawn`);
       if (o.style.fill && c.name === 'Circle') warnings.push(`${o.name}: circle fill omitted`);
     } else {
-      // Polygon side outputs have their own segment elements but share Polygon's command.
-      if (o.type === 'segment' && c?.name === 'Polygon' && c.outputs.indexOf(o.name)>0) {
-        const side=c.outputs.indexOf(o.name)-1, a=args[side], b=args[(side+1)%args.length];
-        if (a && b) {
-          const replacement: SceneObject = {...o, command:{name:'Segment',inputs:[a,b],outputs:[o.name]}};
-          visiting.delete(o.name); return emit(replacement);
-        }
-      }
       fail(o,`unsupported ${o.type} / ${c?.name ?? 'expression'}`); visiting.delete(o.name); return false;
     }
     visiting.delete(o.name); emitted.add(o.name); return true;
