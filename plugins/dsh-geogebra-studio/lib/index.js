@@ -217,6 +217,12 @@ async function readJsonBody(request, limit) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'))
 }
 
+/** The viewer reports `{index, command}`; accept the legacy string form too. */
+function failedCommandText(value) {
+  if (typeof value === 'string') return value
+  return value && typeof value === 'object' && typeof value.command === 'string' ? value.command : ''
+}
+
 /**
  * Append a reporter to the panel viewer. The canvas iframe runs the official
  * engine, so it can say what it rendered; the agent reads that report through
@@ -345,7 +351,7 @@ export function apply(ctx) {
       version: Number(payload.version) || 0,
       status: payload.status,
       completedCommands: Number(payload.completedCommands) || 0,
-      failedCommand: typeof payload.failedCommand === 'string' ? payload.failedCommand : '',
+      failedCommand: failedCommandText(payload.failedCommand),
       warnings: Array.isArray(payload.warnings) ? payload.warnings.slice(0, 20).map(String) : [],
       checks,
       error: typeof payload.error === 'string' ? payload.error : '',
