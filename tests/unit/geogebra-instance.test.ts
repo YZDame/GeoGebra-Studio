@@ -114,6 +114,7 @@ describe('GeoGebraInstance', () => {
           '--no-first-run',
           '--no-zygote',
           '--disable-gpu',
+          '--enable-unsafe-swiftshader',
         ]
       });
       expect(mockBrowser.newPage).toHaveBeenCalled();
@@ -143,6 +144,7 @@ describe('GeoGebraInstance', () => {
           '--no-first-run',
           '--no-zygote',
           '--disable-gpu',
+          '--enable-unsafe-swiftshader',
           '--custom-arg',
         ]
       });
