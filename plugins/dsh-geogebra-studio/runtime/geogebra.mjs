@@ -5366,6 +5366,14 @@ function exportSource(scene, format, strict = true, standalone = true) {
     }
     visiting.add(o.name);
     const key = id(o.name), c = o.command, args = c?.inputs ?? [];
+    if (o.type === "segment" && c?.name === "Polygon" && args.length >= 3) {
+      const side = c.outputs.indexOf(o.name) - 1, a = args[side], b = args[(side + 1) % args.length];
+      if (side >= 0 && a !== void 0 && b !== void 0) {
+        const replacement = { ...o, command: { name: "Segment", inputs: [a, b], outputs: [o.name] } };
+        visiting.delete(o.name);
+        return emit(replacement);
+      }
+    }
     if (o.type === "point") {
       let expr;
       if (c?.name === "Midpoint" && args.length === 2 && args.every(point)) {
@@ -5440,14 +5448,6 @@ function exportSource(scene, format, strict = true, standalone = true) {
       if (o.labelVisible) warnings.push(`${o.name}: non-point label retained in XML but not drawn`);
       if (o.style.fill && c.name === "Circle") warnings.push(`${o.name}: circle fill omitted`);
     } else {
-      if (o.type === "segment" && c?.name === "Polygon" && c.outputs.indexOf(o.name) > 0) {
-        const side = c.outputs.indexOf(o.name) - 1, a = args[side], b = args[(side + 1) % args.length];
-        if (a && b) {
-          const replacement = { ...o, command: { name: "Segment", inputs: [a, b], outputs: [o.name] } };
-          visiting.delete(o.name);
-          return emit(replacement);
-        }
-      }
       fail(o, `unsupported ${o.type} / ${c?.name ?? "expression"}`);
       visiting.delete(o.name);
       return false;
