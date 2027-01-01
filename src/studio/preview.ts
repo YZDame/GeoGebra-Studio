@@ -1,14 +1,10 @@
 import { createServer } from 'node:http';
-import { readFile, realpath, stat } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { resolveWorkspaceFile } from '../export/workspace';
 
 /** Serve just one generated document, never the surrounding workspace. */
 export async function previewViewer(input: string, workspace: string) {
-  if (!path.isAbsolute(workspace)) throw new Error('workspace must be an absolute directory path');
-  const root = await realpath(workspace);
-  if (!(await stat(root)).isDirectory()) throw new Error('workspace must be a directory');
-  const filename = await realpath(path.resolve(root, input));
-  if (!filename.startsWith(root + path.sep)) throw new Error('Preview path is outside workspace');
+  const filename = await resolveWorkspaceFile(input, workspace);
   if (!/\.html$/i.test(filename)) throw new Error('Preview input must be an HTML file');
   // Snapshot once: no other paths or files can be requested, even after a rename.
   const html = await readFile(filename);
