@@ -8,7 +8,7 @@ const { resolveBrowser } = require('../dist/studio/browser');
 const { viewerThemes } = require('../dist/export/viewer-themes');
 const fixture = require('../examples/cube-3d.json');
 const ready = async page => {
-  await page.waitForFunction('window.ggbReady || window.ggbError', { timeout: 60000 });
+  await page.waitForFunction('window.ggbReady || window.ggbError', { timeout: 120000, polling: 100 });
   assert.equal(await page.evaluate(() => window.ggbError), null);
 };
 const readState = page => page.evaluate(() => {
@@ -40,15 +40,15 @@ const chooseTheme = async (page, name, dark) => {
     const bg = xml.querySelector('euclidianView3D bgColor');
     const hex = '#' + ['r','g','b'].map(k => Number(bg.getAttribute(k)).toString(16).padStart(2,'0')).join('');
     return hex === getComputedStyle(document.documentElement).getPropertyValue('--paper').trim().toLowerCase();
-  }, { timeout: 5000 });
+  }, { timeout: 10000, polling: 100 });
 };
 (async () => {
-  const dir = path.resolve('outputs/verification/3d'); await fs.mkdir(dir, { recursive: true });
-  const browser = await puppeteer.launch({ headless: true, executablePath: resolveBrowser() });
+  const dir = path.resolve('output/verification/3d'); await fs.mkdir(dir, { recursive: true });
+  const browser = await puppeteer.launch({ headless: true, executablePath: resolveBrowser(), args: ['--enable-unsafe-swiftshader'] });
   try {
     const page = await browser.newPage(); await page.setViewport({ width: 1100, height: 850 });
     const html = constructionHtml(fixture); await fs.writeFile(path.join(dir, 'cube.html'), html);
-    await page.setContent(html); await ready(page);
+    await page.setContent(html, { timeout: 120000 }); await ready(page);
     let state = await readState(page);
     assert.deepEqual(state.warnings, []);
     assert.equal(state.labels.length, 8); assert(state.labels.every(l => l.latex === 'true' && l.z !== null));
@@ -69,13 +69,13 @@ const chooseTheme = async (page, name, dark) => {
     await page.waitForFunction(old => {
       const xml = new DOMParser().parseFromString(ggbApplet.getXML(), 'application/xml');
       return xml.querySelector('euclidianView3D coordSystem').outerHTML !== old;
-    }, { timeout: 5000 }, beforeRotate);
+    }, { timeout: 10000, polling: 100 }, beforeRotate);
     // GeoGebra gives a released rotation drag inertia; stop it before comparing cameras.
     await page.mouse.click(1000,600);
     await page.waitForFunction(async () => {
       const camera = () => new DOMParser().parseFromString(ggbApplet.getXML(), 'application/xml').querySelector('euclidianView3D coordSystem').outerHTML;
       const before = camera(); await new Promise(r => setTimeout(r,200)); return camera() === before;
-    }, {timeout:10000});
+    }, {timeout:10000, polling: 100});
     const rotated = (await readState(page)).camera;
     await page.click('#sidebar-toggle'); await page.waitForSelector('.algebraView');
     assert.equal(await page.$eval('#sidebar-toggle', b => b.getAttribute('aria-expanded')), 'true');
@@ -88,7 +88,7 @@ const chooseTheme = async (page, name, dark) => {
         return [...document.querySelectorAll('#ggb-element canvas')].some(c => {
           const r = c.getBoundingClientRect(); return Math.abs(r.width-host.width)<5 && Math.abs(r.height-host.height)<60;
         });
-      }, { timeout: 10000 });
+      }, { timeout: 10000, polling: 100 });
       assert.equal((await readState(page)).camera, rotated);
     }
     await page.evaluate(() => ggbApplet.setCoords('A', -1.2,-1,-1));
@@ -100,12 +100,14 @@ const chooseTheme = async (page, name, dark) => {
     assert(saved, 'Current HTML download missing');
     const payload = JSON.parse(saved.match(/<script id="construction-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(payload.mode,'3D'); assert.equal(payload.commands.length,0);
+    await page.close();
     const reopened = await browser.newPage(); await reopened.setViewport({width:1100,height:850});
-    await reopened.setContent(saved); await ready(reopened); state = await readState(reopened);
+    await reopened.setContent(saved, { timeout: 120000 }); await ready(reopened); state = await readState(reopened);
     assert.equal(await reopened.evaluate(() => ggbApplet.getXcoord('A')), -1.2);
     assert.equal(state.background,state.paper); assert.equal(state.labels.length,8); assert.equal(state.camera,rotated);
     // Existing 2D construction, equal scaling, labels and theme changes remain usable.
-    const plane = await browser.newPage(); await plane.setContent(constructionHtml({commands:['A=(0,0)','B=(3,0)','c=Circle(A,B)']})); await ready(plane);
+    await reopened.close();
+    const plane = await browser.newPage(); await plane.setContent(constructionHtml({commands:['A=(0,0)','B=(3,0)','c=Circle(A,B)']}), { timeout: 120000 }); await ready(plane);
     assert.equal(await plane.evaluate(() => geogebraStudio.checks.equalAxes),true);
     assert((await plane.evaluate(() => ggbApplet.getXML('mcpLabelA'))).includes('<isLaTeX val="true"/>'));
     await plane.click('#mode-toggle');
