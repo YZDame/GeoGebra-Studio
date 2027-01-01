@@ -88,8 +88,10 @@ async function main() {
         const options = flags(args.filter(x => x !== '--verify'), ['--input', '--workspace', '--output']);
         if (!options['--input'] || !options['--workspace'])
             throw Error('generate requires --input and --workspace');
+        const { resolveWorkspaceFile } = await Promise.resolve().then(() => __importStar(require('./export/workspace')));
         const { validateViewerSpec, generateViewer } = await Promise.resolve().then(() => __importStar(require('./studio/generate')));
-        const spec = validateViewerSpec(JSON.parse(await (0, promises_1.readFile)(options['--input'], 'utf8')));
+        const input = await resolveWorkspaceFile(options['--input'], options['--workspace']);
+        const spec = validateViewerSpec(JSON.parse(await (0, promises_1.readFile)(input, 'utf8')));
         if (options['--output'])
             spec.filename = options['--output'];
         validateViewerSpec(spec);
@@ -126,7 +128,9 @@ async function main() {
         const format = o['--format'];
         if (!['tsqx', 'asymptote', 'tikz'].includes(format))
             throw Error('Unsupported format ' + format);
-        const source = await (0, promises_1.readFile)(o['--input'], 'utf8');
+        const { inWorkspace, resolveWorkspaceFile } = await Promise.resolve().then(() => __importStar(require('./export/workspace')));
+        const input = await resolveWorkspaceFile(o['--input'], o['--workspace']);
+        const source = await (0, promises_1.readFile)(input, 'utf8');
         let code, meta = {};
         if (format === 'tikz') {
             if (/<geogebra[\s>]/.test(source))
@@ -141,7 +145,6 @@ async function main() {
             code = resultCode;
             meta = rest;
         }
-        const { inWorkspace } = await Promise.resolve().then(() => __importStar(require('./export/workspace')));
         const { saveText } = await Promise.resolve().then(() => __importStar(require('./export/files')));
         const filename = await inWorkspace(o['--workspace'], () => saveText(o['--output'], code));
         console.log(JSON.stringify({ success: true, format, filename, bytes: Buffer.byteLength(code), ...meta }));

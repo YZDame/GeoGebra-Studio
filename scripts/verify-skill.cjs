@@ -24,6 +24,19 @@ const {execFileSync,spawnSync}=require('node:child_process');
   const xml=path.join(workspace,'figure.xml');
   const p=(name,x,y)=>'<element label="'+name+'" type="point"><coords x="'+x+'" y="'+y+'" z="1"/><show object="true" label="true"/></element>';
   await fs.writeFile(xml,'<geogebra><construction>'+p('A',0,0)+p('B',4,0)+'<command name="Midpoint"><input a0="A" a1="B"/><output a0="M"/></command>'+p('M',2,0)+'</construction></geogebra>');
+  const outside=path.join(dir,'outside');await fs.mkdir(outside);
+  const outsideSpec=path.join(outside,'outside.json'),outsideXml=path.join(outside,'outside.xml');
+  await fs.writeFile(outsideSpec,JSON.stringify({commands:['A=(0,0)'],filename:'outside.html'}));
+  await fs.writeFile(outsideXml,'<geogebra><construction/></geogebra>');
+  for(const [label,args] of [
+   ['generate',['generate','--input',outsideSpec,'--workspace',workspace]],
+   ['export',['export','--input',outsideXml,'--format','tsqx','--workspace',workspace,'--output','outside.tsqx']],
+  ]){
+   const rejected=spawnSync(process.execPath,[cli,...args],{cwd:workspace,env,encoding:'utf8'});
+   assert.equal(rejected.status,1,label+' must reject inputs outside the workspace');
+   assert.match(rejected.stderr,/input path is outside workspace/);
+  }
+  await assert.rejects(fs.access(path.join(workspace,'outside.tsqx')));
   for(const [format,out] of [['tsqx','figure.tsqx'],['asymptote','figure.asy']]){
    const result=run(['export','--input',xml,'--format',format,'--workspace',workspace,'--output',out]);
    assert(result.success);assert(Array.isArray(result.warnings)&&result.warnings.length,format+' must report fidelity warnings');const code=await fs.readFile(result.filename,'utf8');assert(code.length>50&&code.includes('M')&&code.includes('A')&&code.includes('B'),format+' did not preserve point construction');

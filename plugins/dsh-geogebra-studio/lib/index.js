@@ -28,6 +28,7 @@ import {
   generateViewer,
   inWorkspace,
   previewViewer,
+  resolveWorkspaceFile,
   saveText,
   sceneFromXML,
   validateViewerSpec,
@@ -151,16 +152,6 @@ async function resolveWorkspace(value, exec) {
   const root = await realpath(candidate)
   if (!(await stat(root)).isDirectory()) throw new Error('workspace must be a directory')
   return root
-}
-
-/** Resolve an existing file inside the workspace, rejecting symlink escapes. */
-async function resolveExistingFile(input, workspace) {
-  if (typeof input !== 'string' || input.trim() === '') throw new Error('input path must be a nonempty string')
-  const root = await realpath(workspace)
-  const target = path.isAbsolute(input) ? input : path.resolve(root, input)
-  const real = await realpath(target)
-  if (real !== root && !real.startsWith(root + path.sep)) throw new Error('input path is outside workspace')
-  return real
 }
 
 /** Refuse writes when the session's file policy is read-only. */
@@ -399,7 +390,7 @@ export function apply(ctx) {
       let raw = args.spec
       if (raw === undefined) {
         if (typeof args.specPath !== 'string') throw new Error('Provide spec or specPath')
-        raw = JSON.parse(await readFile(await resolveExistingFile(args.specPath, workspace), 'utf8'))
+        raw = JSON.parse(await readFile(await resolveWorkspaceFile(args.specPath, workspace), 'utf8'))
       } else if (args.specPath !== undefined) {
         throw new Error('Provide either spec or specPath, not both')
       }
@@ -518,7 +509,7 @@ export function apply(ctx) {
     },
     async execute(args, exec) {
       const workspace = await resolveWorkspace(args.workspace, exec)
-      const file = await resolveExistingFile(args.file, workspace)
+      const file = await resolveWorkspaceFile(args.file, workspace)
       if (!/\.html$/i.test(file)) throw new Error('Preview input must be an HTML file')
       const previous = previews.get(file)
       if (previous) {
@@ -581,7 +572,7 @@ export function apply(ctx) {
     async execute(args, exec) {
       assertWritable(ctx, exec)
       const workspace = await resolveWorkspace(args.workspace, exec)
-      const input = await resolveExistingFile(args.input, workspace)
+      const input = await resolveWorkspaceFile(args.input, workspace)
       const source = await readFile(input, 'utf8')
       const standalone = args.standalone !== false
       let code

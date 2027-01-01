@@ -39,8 +39,10 @@ async function main(){
     const verify=args.includes('--verify');
     const options=flags(args.filter(x=>x!=='--verify'),['--input','--workspace','--output']);
     if(!options['--input']||!options['--workspace'])throw Error('generate requires --input and --workspace');
+    const {resolveWorkspaceFile}=await import('./export/workspace');
     const {validateViewerSpec,generateViewer}=await import('./studio/generate');
-    const spec=validateViewerSpec(JSON.parse(await readFile(options['--input'],'utf8')));
+    const input=await resolveWorkspaceFile(options['--input'],options['--workspace']);
+    const spec=validateViewerSpec(JSON.parse(await readFile(input,'utf8')));
     if(options['--output'])spec.filename=options['--output'];
     validateViewerSpec(spec);
     if(verify){
@@ -68,7 +70,9 @@ async function main(){
     const o=flags(args,['--input','--format','--workspace','--output']);
     if(!o['--input']||!o['--format']||!o['--workspace']||!o['--output'])throw Error('export requires --input, --format, --workspace and --output');
     const format=o['--format'];if(!['tsqx','asymptote','tikz'].includes(format))throw Error('Unsupported format '+format);
-    const source=await readFile(o['--input'],'utf8');
+    const {inWorkspace,resolveWorkspaceFile}=await import('./export/workspace');
+    const input=await resolveWorkspaceFile(o['--input'],o['--workspace']);
+    const source=await readFile(input,'utf8');
     let code:string,meta:Record<string,unknown>={};
     if(format==='tikz'){
       if(/<geogebra[\s>]/.test(source))throw Error('For accurate TikZ use the viewer native PGF download; XML is for semantic TSQX/Asymptote export.');
@@ -80,7 +84,6 @@ async function main(){
       const {code:resultCode,...rest}=result;
       code=resultCode;meta=rest;
     }
-    const {inWorkspace}=await import('./export/workspace');
     const {saveText}=await import('./export/files');
     const filename=await inWorkspace(o['--workspace'],()=>saveText(o['--output'],code));
     console.log(JSON.stringify({success:true,format,filename,bytes:Buffer.byteLength(code),...meta}));

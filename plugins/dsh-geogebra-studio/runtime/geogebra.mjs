@@ -1034,12 +1034,22 @@ import { realpath, stat } from "fs/promises";
 import path from "path";
 var context = new AsyncLocalStorage();
 var currentWorkspace = () => context.getStore() || process.env["VSCODE_WORKSPACE_FOLDER"] || process.cwd();
-async function inWorkspace(workspace, operation) {
-  if (workspace === void 0) return operation();
+async function workspaceRoot(workspace) {
   if (typeof workspace !== "string" || !path.isAbsolute(workspace)) throw new Error("workspace must be an absolute directory path");
   const root = await realpath(workspace);
   if (!(await stat(root)).isDirectory()) throw new Error("workspace must be a directory");
-  return context.run(root, operation);
+  return root;
+}
+async function inWorkspace(workspace, operation) {
+  if (workspace === void 0) return operation();
+  return context.run(await workspaceRoot(workspace), operation);
+}
+async function resolveWorkspaceFile(input, workspace) {
+  if (typeof input !== "string" || !input.trim()) throw new Error("input path must be a nonempty string");
+  const root = await workspaceRoot(workspace);
+  const filename = await realpath(path.resolve(root, input));
+  if (!filename.startsWith(root + path.sep)) throw new Error("input path is outside workspace");
+  return filename;
 }
 
 // src/export/files.ts
@@ -1054,8 +1064,8 @@ async function saveFile(filename, content) {
   for (const part of path2.relative(root, target).split(path2.sep)) {
     current = path2.join(current, part);
     try {
-      const stat3 = await lstat(current);
-      if (stat3.isSymbolicLink()) throw new Error("Export paths may not contain symbolic links");
+      const stat2 = await lstat(current);
+      if (stat2.isSymbolicLink()) throw new Error("Export paths may not contain symbolic links");
     } catch (e) {
       if (e.code !== "ENOENT") throw e;
     }
@@ -1127,14 +1137,9 @@ async function generateViewer(value, workspace) {
 
 // src/studio/preview.ts
 import { createServer } from "node:http";
-import { readFile, realpath as realpath3, stat as stat2 } from "node:fs/promises";
-import path3 from "node:path";
+import { readFile } from "node:fs/promises";
 async function previewViewer(input, workspace) {
-  if (!path3.isAbsolute(workspace)) throw new Error("workspace must be an absolute directory path");
-  const root = await realpath3(workspace);
-  if (!(await stat2(root)).isDirectory()) throw new Error("workspace must be a directory");
-  const filename = await realpath3(path3.resolve(root, input));
-  if (!filename.startsWith(root + path3.sep)) throw new Error("Preview path is outside workspace");
+  const filename = await resolveWorkspaceFile(input, workspace);
   if (!/\.html$/i.test(filename)) throw new Error("Preview input must be an HTML file");
   const html = await readFile(filename);
   const server = createServer((request, response) => {
@@ -3292,16 +3297,16 @@ var MatcherView = class {
    * @returns {string|undefined}
    */
   getCurrentTag() {
-    const path4 = this._matcher.path;
-    return path4.length > 0 ? path4[path4.length - 1].tag : void 0;
+    const path3 = this._matcher.path;
+    return path3.length > 0 ? path3[path3.length - 1].tag : void 0;
   }
   /**
    * Get current namespace.
    * @returns {string|undefined}
    */
   getCurrentNamespace() {
-    const path4 = this._matcher.path;
-    return path4.length > 0 ? path4[path4.length - 1].namespace : void 0;
+    const path3 = this._matcher.path;
+    return path3.length > 0 ? path3[path3.length - 1].namespace : void 0;
   }
   /**
    * Get current node's attribute value.
@@ -3309,9 +3314,9 @@ var MatcherView = class {
    * @returns {*}
    */
   getAttrValue(attrName) {
-    const path4 = this._matcher.path;
-    if (path4.length === 0) return void 0;
-    return path4[path4.length - 1].values?.[attrName];
+    const path3 = this._matcher.path;
+    if (path3.length === 0) return void 0;
+    return path3[path3.length - 1].values?.[attrName];
   }
   /**
    * Check if current node has an attribute.
@@ -3319,9 +3324,9 @@ var MatcherView = class {
    * @returns {boolean}
    */
   hasAttr(attrName) {
-    const path4 = this._matcher.path;
-    if (path4.length === 0) return false;
-    const current = path4[path4.length - 1];
+    const path3 = this._matcher.path;
+    if (path3.length === 0) return false;
+    const current = path3[path3.length - 1];
     return current.values !== void 0 && attrName in current.values;
   }
   /**
@@ -3347,18 +3352,18 @@ var MatcherView = class {
    * @returns {number}
    */
   getPosition() {
-    const path4 = this._matcher.path;
-    if (path4.length === 0) return -1;
-    return path4[path4.length - 1].position ?? 0;
+    const path3 = this._matcher.path;
+    if (path3.length === 0) return -1;
+    return path3[path3.length - 1].position ?? 0;
   }
   /**
    * Get current node's repeat counter (occurrence count of this tag name).
    * @returns {number}
    */
   getCounter() {
-    const path4 = this._matcher.path;
-    if (path4.length === 0) return -1;
-    return path4[path4.length - 1].counter ?? 0;
+    const path3 = this._matcher.path;
+    if (path3.length === 0) return -1;
+    return path3[path3.length - 1].counter ?? 0;
   }
   /**
    * Get current node's sibling index (alias for getPosition).
@@ -5486,6 +5491,7 @@ export {
   generateViewer,
   inWorkspace,
   previewViewer,
+  resolveWorkspaceFile,
   saveText,
   sceneFromXML,
   validateViewerSpec
