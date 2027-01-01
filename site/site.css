@@ -379,6 +379,19 @@ ul { margin: 0; padding: 0; list-style: none; }
   text-align: center;
 }
 
+.hero-geogebra {
+  white-space: nowrap;
+}
+
+.hero-geogebra-logo {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.1em;
+  border-radius: 0.16em;
+  vertical-align: -0.02em;
+}
+
 /* Rotating Pill & Track */
 .rotating-pill {
   display: inline-block;
