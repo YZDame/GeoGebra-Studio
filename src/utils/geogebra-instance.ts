@@ -72,6 +72,7 @@ export class GeoGebraInstance implements GeoGebraAPI {
           '--no-first-run',
           '--no-zygote',
           '--disable-gpu',
+          '--enable-unsafe-swiftshader',
           ...browserArgs
         ]
       });

@@ -668,6 +668,13 @@
         setSize(camera);
       });
       window.startGeoGebra = () => {
+        if (is3D) {
+          const probe = document.createElement("canvas");
+          if (!(probe.getContext("webgl") || probe.getContext("experimental-webgl") || probe.getContext("webgl2"))) {
+            failGeoGebra("3D view requires WebGL. Enable hardware acceleration or use a WebGL-capable browser.");
+            return;
+          }
+        }
         let template = document.documentElement;
         if (document.body.hasAttribute("data-viewer-panel")) {
           template = template.cloneNode(true);

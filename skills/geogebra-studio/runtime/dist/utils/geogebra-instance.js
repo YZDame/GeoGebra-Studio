@@ -96,6 +96,7 @@ class GeoGebraInstance {
                     '--no-first-run',
                     '--no-zygote',
                     '--disable-gpu',
+                    '--enable-unsafe-swiftshader',
                     ...browserArgs
                 ]
             });
